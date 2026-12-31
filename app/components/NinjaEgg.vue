@@ -368,7 +368,6 @@ const EXPRESSIONS = {
 };
 
 // Frames of a `faceSheet`: a 3:4 image, 2 columns by 4 rows, read left to right.
-// server/assets/ninja-face-sheet.png has the same layout.
 const FRAMES = ["happy", "thinking", "determined", "disappointed", "surprised", "celebrating", "blink", "wink"];
 
 const clampProgress = (value) => Math.max(0, Math.min(COUNT, Math.floor(Number(value) || 0)));

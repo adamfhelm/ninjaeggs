@@ -3,16 +3,13 @@
 An animated SVG avatar that assembles as a player answers trivia questions. No dependencies and no
 image files. The same source runs on Nuxt 2 / Vue 2.7 and Nuxt 4 / Vue 3.
 
-Demo: `npm run dev`, then open `/ninja-egg-demo`.
-
 ## Add it to a game
 
 Copy these into the game, keeping the folders. In Nuxt 2 they sit at the project root
-(`components/`, `assets/`, `pages/`); in Nuxt 4 they sit inside `app/`.
+(`components/`, `assets/`); in Nuxt 4 they sit inside `app/`.
 
 - `components/NinjaEgg.vue`
 - `assets/ninja-egg-themes.js`
-- `pages/ninja-egg-demo.vue` (optional)
 
 Then drive it from your answer handler:
 
@@ -67,7 +64,7 @@ export default {
 | `expression` | `"happy"` | `happy`, `thinking`, `determined`, `disappointed`, `surprised`, `celebrating` |
 | `streak` | `0` | From 2 up, an unfinished egg glows, brighter with each answer |
 | `animated` | `true` | `false` renders it still, for lists and thumbnails |
-| `faceSheet` | `""` | Image URL of a face painted from a photo; see below |
+| `faceSheet` | `""` | Image URL of a face sheet that replaces the drawn face; the layout is `FRAMES` in `NinjaEgg.vue` |
 | `pieceDelays` | `{}` | Extra wait per piece in ms, such as `{ hood: 200 }` |
 
 ## Events
@@ -101,25 +98,6 @@ Positions, rotation, scale and default delays are in `PIECES` in `NinjaEgg.vue`.
 
 Add an entry to `ninjaEggThemes` in `assets/ninja-egg-themes.js`. Any colour you leave out falls back
 to classic. Themes only hold colours, so the shape can't change.
-
-## A player's own face
-
-`POST /api/ninja-face` with `{ image }` (a photo as a data URL) returns `{ image, usage }`. Pass that
-image as `face-sheet` and the egg wears the player's face, with the mask pulled down to show it all.
-Every expression, blinking, themes and assembly still work:
-
-```js
-const { image } = await $fetch("/api/ninja-face", { method: "POST", body: { image: photo } });
-this.faceSheet = image; // <NinjaEgg :face-sheet="faceSheet" />
-```
-
-- Nano Banana repaints `server/assets/ninja-face-sheet.png`, a 3:4 image of eight frames (2 columns
-  by 4 rows): happy, thinking, determined, disappointed, surprised, celebrating, blink, wink. If you
-  redraw the face in the component, redraw that sheet to match.
-- Each photo costs about $0.07 and takes 10 to 15 seconds, so save the sheet with the player's
-  profile instead of making it again. Nothing is saved for you.
-- The photo goes to OpenRouter and Google. Tell players before they upload one.
-- The endpoint is a Nuxt 4 (Nitro) route and has no sign-in or rate limit. Add both before going public.
 
 ## Reduced motion
 
