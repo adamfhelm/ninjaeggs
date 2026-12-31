@@ -158,8 +158,10 @@
                     <ellipse class="sclera" rx="19.5" ry="23.5" />
                     <g class="eye-inner" :style="{ transform: eye.inner }">
                       <ellipse rx="22" ry="26" class="ink" />
-                      <ellipse cy="5" rx="17.5" ry="19" :fill="url('iris')" />
-                      <ellipse cy="1" rx="10" ry="12" class="ink" />
+                      <g class="eye-iris">
+                        <ellipse cy="5" rx="17.5" ry="19" :fill="url('iris')" />
+                        <ellipse cy="1" rx="10" ry="12" class="ink" />
+                      </g>
                       <circle cx="-7" cy="-10" r="7.5" fill="#fff" />
                       <circle cx="8" cy="11" r="3.6" fill="#fff" opacity=".85" />
                     </g>
@@ -350,6 +352,9 @@ const BLINK = 170;
 
 /* ---------- Expressions ---------- */
 
+// How far the eyes travel to follow the pointer, across and down
+const LOOK = [9, 6];
+
 // Per eye: x/y gaze, s size, inner pupil size, lid drop, tilt (positive lowers the
 // inner corner, as in a frown), low = cheek pushing up, brow = [rise, tilt].
 const eye = (o) => Object.assign({ x: 0, y: 0, s: 1, inner: 1, lid: 0, tilt: 0, low: 0, brow: [0, 0] }, o);
@@ -396,6 +401,8 @@ export default {
     streak: { type: Number, default: 0 },
     /** false renders a still character */
     animated: { type: Boolean, default: true },
+    /** The drawn eyes follow the pointer, or keyboard focus. Needs `animated`. */
+    follow: { type: Boolean, default: true },
     /** Image URL of a face sheet (see FRAMES) that replaces the drawn face */
     faceSheet: { type: String, default: "" },
     /** Extra wait per piece in ms, e.g. { hood: 200 } */
@@ -443,7 +450,8 @@ export default {
         eyes: face.eyes.map((e, i) => {
           const side = i ? -1 : 1; // mirrors tilts for the right eye
           return {
-            gaze: `translate(${e.x}px, ${e.y}px) scale(${e.s})`,
+            // --look-x and --look-y run from -1 to 1; lookAt() sets them
+            gaze: `translate(calc(${e.x}px + var(--look-x, 0) * ${LOOK[0]}px), calc(${e.y}px + var(--look-y, 0) * ${LOOK[1]}px)) scale(${e.s})`,
             inner: `scale(${e.inner})`,
             lid: `translate(0px, ${e.lid}px) rotate(${e.tilt * side}deg)`,
             low: `translate(0px, ${-e.low}px)`,
@@ -490,6 +498,10 @@ export default {
     },
     motion() {
       this.scheduleBlink();
+      this.watchPointer();
+    },
+    follow() {
+      this.watchPointer();
     },
   },
 
@@ -510,6 +522,7 @@ export default {
       if (this.motionQuery.addEventListener) this.motionQuery.addEventListener("change", this.onMotionChange);
     }
     this.scheduleBlink();
+    this.watchPointer();
   },
 
   // Vue 2 calls the first, Vue 3 the second
@@ -710,6 +723,60 @@ export default {
       });
     },
 
+    /* ---------- Looking around ---------- */
+
+    // Starts or stops following, to match `follow` and `motion`
+    watchPointer() {
+      this.stopWatching();
+      if (!this.follow || !this.motion) return;
+      const onPointer = (e) => this.lookAt(e.clientX, e.clientY);
+      const onFocus = (e) => {
+        if (!e.target.matches || !e.target.matches(":focus-visible")) return; // the pointer handles clicks
+        const box = e.target.getBoundingClientRect();
+        this.lookAt(box.left + box.width / 2, box.top + box.height / 2);
+      };
+      const onLeave = () => this.setLook(0, 0);
+      window.addEventListener("pointermove", onPointer, { passive: true });
+      window.addEventListener("pointerdown", onPointer, { passive: true });
+      document.addEventListener("focusin", onFocus);
+      document.documentElement.addEventListener("mouseleave", onLeave);
+      this.unwatch = () => {
+        window.removeEventListener("pointermove", onPointer);
+        window.removeEventListener("pointerdown", onPointer);
+        document.removeEventListener("focusin", onFocus);
+        document.documentElement.removeEventListener("mouseleave", onLeave);
+      };
+    },
+
+    stopWatching() {
+      if (this.unwatch) this.unwatch();
+      this.unwatch = null;
+      cancelAnimationFrame(this.lookFrame);
+      this.setLook(0, 0);
+    },
+
+    // Takes a point on screen. At most one update a frame.
+    lookAt(x, y) {
+      cancelAnimationFrame(this.lookFrame);
+      this.lookFrame = requestAnimationFrame(() => {
+        const face = this.$el.querySelector('[data-piece="face"]');
+        if (!face) return;
+        const box = face.getBoundingClientRect();
+        const dx = x - (box.left + box.width / 2);
+        const dy = y - (box.top + box.height / 2);
+        const distance = Math.hypot(dx, dy);
+        const reach = Math.min(1, distance / (box.width || 1)); // looks fully aside from a face away
+        this.setLook((dx / (distance || 1)) * reach, (dy / (distance || 1)) * reach);
+      });
+    },
+
+    // Straight to CSS, so moving the pointer doesn't re-render the egg
+    setLook(x, y) {
+      if (!this.$el || !this.$el.style) return;
+      this.$el.style.setProperty("--look-x", x.toFixed(3));
+      this.$el.style.setProperty("--look-y", y.toFixed(3));
+    },
+
     /* ---------- Timers ---------- */
 
     later(tag, ms, fn) {
@@ -730,6 +797,7 @@ export default {
     },
 
     teardown() {
+      this.stopWatching();
       this.timers.forEach((t) => clearTimeout(t.id));
       this.timers = [];
       if (this.motionQuery && this.motionQuery.removeEventListener) {
@@ -822,7 +890,8 @@ stop {
 }
 
 /* ---------- Face ---------- */
-.eye-gaze, .eye-inner, .lid, .brow { transition: transform 0.2s ease-out, opacity 0.12s; }
+.eye-gaze, .eye-inner, .eye-iris, .lid, .brow { transition: transform 0.2s ease-out, opacity 0.12s; }
+.eye-iris { transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 4px)); }
 .eye-smile, .blush, .sweat { transition: opacity 0.15s; }
 .lid { transform-origin: 0 -33px; }
 .is-blinking .eye-blink { animation: egg-blink 170ms ease-in-out; }

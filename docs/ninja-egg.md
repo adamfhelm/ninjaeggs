@@ -64,6 +64,7 @@ export default {
 | `expression` | `"happy"` | `happy`, `thinking`, `determined`, `disappointed`, `surprised`, `celebrating` |
 | `streak` | `0` | From 2 up, an unfinished egg glows, brighter with each answer |
 | `animated` | `true` | `false` renders it still, for lists and thumbnails |
+| `follow` | `true` | The drawn eyes follow the pointer, or keyboard focus. Off when `animated` is `false`, with reduced motion, or with a `faceSheet` |
 | `faceSheet` | `""` | Image URL of a face sheet that replaces the drawn face; the layout is `FRAMES` in `NinjaEgg.vue` |
 | `pieceDelays` | `{}` | Extra wait per piece in ms, such as `{ hood: 200 }` |
 

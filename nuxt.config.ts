@@ -2,5 +2,11 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-12-01",
   devtools: { enabled: false },
   telemetry: false,
-  app: { head: { title: "Ninjaeggs" } },
+  css: ["~/assets/main.css"],
+  app: {
+    head: {
+      htmlAttrs: { lang: "en" },
+      title: "Ninjaeggs",
+    },
+  },
 });

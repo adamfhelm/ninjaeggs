@@ -1,3 +1,9 @@
+<script setup lang="ts">
+useHead({ titleTemplate: (title) => (title && title !== "Ninjaeggs" ? `${title} · Ninjaeggs` : "Ninjaeggs") });
+</script>
+
 <template>
-  <NuxtPage />
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
 </template>
