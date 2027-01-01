@@ -28,6 +28,8 @@ const gaps = computed(() => {
   if (!d.name.trim()) list.push("a name");
   if (!d.about.trim()) list.push("what people will build");
   if (!d.ai.trim()) list.push("what the AI does");
+  if (!d.needsFirst?.trim()) list.push("what it needs");
+  if (!d.adds?.trim()) list.push("what it adds");
   if (!d.minutes) list.push("how long it takes");
   if (!d.cost?.trim()) list.push("what it costs");
   d.sprints.forEach((s, i) => {
@@ -35,6 +37,7 @@ const gaps = computed(() => {
     const left = s.steps.filter((x) => !written(x)).length;
     if (left) list.push(`${plural(left, "step")} in sprint ${i + 1}`);
   });
+  if (!d.fold?.trim()) list.push("the folding prompt");
   return list;
 });
 
@@ -80,7 +83,9 @@ useSeoMeta({ title: "Draft an egg", description: "Teach something you’ve built
           </label>
         </fieldset>
         <div class="field"><label for="d-ai">What does the AI do in this egg?</label><input id="d-ai" v-model="draft.ai" maxlength="140"></div>
-        <div class="field"><label for="d-needs">What do people need before they start?</label><input id="d-needs" v-model="draft.needs" maxlength="140"></div>
+        <div class="field"><label for="d-needs">What should people have ready?</label><input id="d-needs" v-model="draft.needs" maxlength="140" placeholder="e.g. A paid Claude plan, and a computer"></div>
+        <div class="field"><label for="d-first">Needs: what must their project have first?</label><input id="d-first" v-model="draft.needsFirst" maxlength="140" placeholder="e.g. A website project, from The Pan"></div>
+        <div class="field"><label for="d-adds">Adds: what will their project have afterwards?</label><input id="d-adds" v-model="draft.adds" maxlength="140" placeholder="e.g. A page where visitors can leave a message"></div>
         <div class="pair">
           <div class="field"><label for="d-level">Level</label><select id="d-level" v-model="draft.level"><option v-for="l in LEVELS" :key="l">{{ l }}</option></select></div>
           <div class="field"><label for="d-minutes">Minutes it takes</label><input id="d-minutes" v-model.number="draft.minutes" type="number" min="1" max="999"></div>
@@ -111,6 +116,11 @@ useSeoMeta({ title: "Draft an egg", description: "Teach something you’ve built
           <label :for="`text-${i}`">What to do</label><textarea :id="`text-${i}`" v-model="step.text" rows="3" maxlength="2000" />
           <label :for="`code-${i}`">Prompt or command to copy (optional)</label><textarea :id="`code-${i}`" v-model="step.code" rows="2" maxlength="4000" />
           <label :for="`done-${i}`">They’re done when they can say (optional)</label><input :id="`done-${i}`" v-model="step.done" maxlength="100">
+          <template v-if="i === STEPS - 1 && at === draft.sprints.length - 1">
+            <label for="d-fold">Folding prompt</label>
+            <p id="fold-help" class="quiet">Make your last step “Fold it in”. This prompt has Claude fit your egg into someone’s project, then check that everything still works.</p>
+            <textarea id="d-fold" v-model="draft.fold" rows="4" maxlength="4000" aria-describedby="fold-help" placeholder="e.g. I just built a message page in this project. Save a restore point, add the page to the menu, match my other pages, then check that everything still works." />
+          </template>
         </fieldset>
 
         <p v-if="gaps.length"><b>Still to write:</b> {{ gaps.join(", ") }}.</p>

@@ -6,7 +6,7 @@ const blankSprint = (): Draft["sprints"][number] => ({
 });
 
 export const blankDraft = (): Draft => ({
-  name: "", about: "", category: "Prompting", ai: "", needs: "", level: "Beginner", minutes: "", cost: "", theme: "forest",
+  name: "", about: "", category: "Prompting", ai: "", needs: "", needsFirst: "", adds: "", fold: "", level: "Beginner", minutes: "", cost: "", theme: "forest",
   sprints: [blankSprint()],
 });
 
@@ -39,8 +39,25 @@ export function useNinja() {
     return `To become ${next.name}, ${needs.join(" and ")}.`;
   });
 
+  const isHatched = (egg: AnyEgg) => !egg.soon && progressOf(egg).hatched;
+
+  /** How far they are with a recipe. It's worked out from their eggs, so there's nothing extra to save. */
+  function omeletteProgress(o: Omelette) {
+    const all = [o.pan, ...o.eggs];
+    const left = all.filter((e) => !isHatched(e));
+    const have = new Set(all.filter(isHatched).flatMap((e) => e.adds.map((p) => p.id)));
+    const hatched = o.eggs.filter(isHatched).length;
+    const next = left.find((e): e is EggSummary => !e.soon && e.needs.every((p) => have.has(p.id)));
+    const done = left.length === 0;
+    let status = `${hatched} of ${o.eggs.length} eggs hatched`;
+    if (done) status = `All ${o.eggs.length} eggs hatched. It’s an omelette!`;
+    else if (!isHatched(o.pan)) status = `Start by hatching ${o.pan.name}`;
+    else if (left.length === 1 && next) status = "One egg away";
+    return { hatched, done, next, waitingFor: next ? undefined : left[0], status };
+  }
+
   /** Opening /new saves a blank draft, which doesn't count */
-  const hasDraft = computed(() => !!saved.value.draft && JSON.stringify(saved.value.draft) !== JSON.stringify(blankDraft()));
+  const hasDraft = computed(() => !!saved.value.draft && JSON.stringify({ ...blankDraft(), ...saved.value.draft }) !== JSON.stringify(blankDraft()));
 
   const isReadyFor = (egg: Egg) => !egg.prerequisite || saved.value.confirmed.includes(egg.prerequisite.id);
   function confirmPrerequisite(egg: Egg) {
@@ -72,5 +89,5 @@ export function useNinja() {
     if (sprints && sprints.length < MAX_SPRINTS) sprints.push(blankSprint());
   }
 
-  return { saved, ready, saveFailed, progressOf, hasStarted, hatchedCount, clout, rank, nextRank, hasDraft, hasProgress, resetProgress, isReadyFor, confirmPrerequisite, finishStep, startNextSprint, addSprint };
+  return { saved, ready, saveFailed, progressOf, hasStarted, isHatched, omeletteProgress, hatchedCount, clout, rank, nextRank, hasDraft, hasProgress, resetProgress, isReadyFor, confirmPrerequisite, finishStep, startNextSprint, addSprint };
 }

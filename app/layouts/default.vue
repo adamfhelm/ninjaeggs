@@ -2,9 +2,9 @@
 const { clout, saveFailed } = useNinja();
 const route = useRoute();
 const section = computed(() => {
-  if (route.path.startsWith("/wiki")) return "wiki";
+  if (route.path.startsWith("/recipes") || route.path.endsWith("/about")) return "recipes";
   if (route.path === "/ninja") return "ninja";
-  return "create";
+  return "";
 });
 </script>
 
@@ -12,11 +12,10 @@ const section = computed(() => {
   <header class="top">
     <NuxtLink class="mark" to="/">ninjaeggs</NuxtLink>
     <nav>
-      <NuxtLink to="/" :class="{ here: section === 'create' }">Create</NuxtLink>
-      <NuxtLink to="/wiki" :class="{ here: section === 'wiki' }">Wiki</NuxtLink>
+      <NuxtLink to="/recipes" :class="{ here: section === 'recipes' }">Recipes</NuxtLink>
     </nav>
-    <NuxtLink class="clout" to="/ninja" :class="{ here: section === 'ninja' }" :aria-label="`My ninja, ${clout} clout`">
-      <b>{{ clout }}</b> clout
+    <NuxtLink class="clout" to="/ninja" :class="{ here: section === 'ninja' }" >
+      My ninja <span><b>{{ clout }}</b> clout</span>
     </NuxtLink>
   </header>
   <p v-if="saveFailed" class="notice wide" role="alert">This browser isn’t saving your progress. It will be lost when you leave.</p>

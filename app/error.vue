@@ -8,9 +8,9 @@ const missing = computed(() => props.error.statusCode === 404);
 <template>
   <NuxtLayout>
     <main class="wrap body">
-      <h1>{{ missing ? "There’s no egg here" : "Something went wrong" }}</h1>
+      <h1>{{ missing ? "There’s nothing here" : "Something went wrong" }}</h1>
       <p>{{ missing ? "The page may have moved, or the address may be wrong." : "Try again in a moment." }}</p>
-      <p><button class="btn gold" @click="clearError({ redirect: '/wiki' })">See all eggs</button></p>
+      <p><button class="btn gold" @click="clearError({ redirect: '/recipes' })">See recipes</button></p>
     </main>
   </NuxtLayout>
 </template>

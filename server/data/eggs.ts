@@ -1,5 +1,9 @@
 // The published eggs. A database replaces this once people can publish their own.
 
+import { PROJECTS_FOLDER, START_CLAUDE } from "../../shared/utils/dojo.ts";
+import { claudeCode, project } from "./parts.ts";
+import { sampleEggs } from "./samples.ts";
+
 const PROJECTS = PROJECTS_FOLDER;
 // The first egg's folder, inside it
 const FOLDER = "ninjaeggs-webdev";
@@ -10,7 +14,10 @@ const TEMPLATE_REPO = "https://github.com/adamfhelm/nuxt4-template.git";
 const SITE = import.meta.dev ? "http://localhost:3010" : "http://localhost:3000";
 const IN_CLAUDE = "Copy this, click in the terminal where Claude is running in VS Code, paste it, and press Enter.";
 
-const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
+/** Eggs that recipes can name before they can be hatched */
+export const plannedEggs: PlannedEgg[] = [];
+
+const eggs: NewEgg[] = [
   {
     slug: "become-a-webdeveloper",
     kind: "pan",
@@ -21,11 +28,14 @@ const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
     about: "Set up Claude Code and bring your first idea to life in 30 minutes or less.",
     outcome: "You’re up and running with Claude Code, and your first idea has come to life",
     ai: "You tell Claude your ideas, and Claude Code builds them into your website.",
-    needs: "A paid Claude plan, Google Chrome, and a computer",
+    haveReady: "A paid Claude plan, Google Chrome, and a computer",
+    needs: [],
+    adds: [claudeCode, project],
     level: "Beginner",
     minutes: 30,
     // Checked 2026-12-30 at https://claude.com/pricing
     cost: "$20 per month to manifest your ideas in this community with Claude Pro",
+    costs: [{ id: "claude-pro", dollars: 20, per: "month" }],
     prerequisite: {
       id: "claude",
       name: "sign up for Claude",
@@ -205,12 +215,22 @@ Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
         ],
       },
     ],
+    keepGoing: {
+      text: "You don’t have to wait for the next egg. Your plan has more in it, so build the next piece with Claude.",
+      code: {
+        kind: "prompt",
+        label: "Build the next piece of your plan",
+        text: "Read PLAN.md and look at what we’ve built so far. Tell me which page or feature from the plan makes sense next, and why. When I agree, build only that, in small steps, and tell me what you’re changing. Then check that it works, and that everything I had before still does. If my website isn’t running, start it, and give me the address.",
+        note: IN_CLAUDE,
+      },
+    },
   },
+  ...(import.meta.dev ? sampleEggs : []),
 ];
 
 const summaryOf = (sprints: Sprint[]) => ({ sprintCount: sprints.length, stepIds: sprints.map((s) => s.steps.map((step) => step.id)) });
 
-export const listEggs = (): EggSummary[] => eggs.map(({ sprints, ...egg }) => ({ ...egg, ...summaryOf(sprints) }));
+export const listEggs = (): EggSummary[] => eggs.map(({ sprints, keepGoing, prerequisite, ...egg }) => ({ ...egg, ...summaryOf(sprints) }));
 
 export function findEgg(slug: string): Egg | undefined {
   const egg = eggs.find((e) => e.slug === slug);

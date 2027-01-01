@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const egg = await useEgg();
-const { ready, progressOf, isReadyFor, confirmPrerequisite, finishStep, startNextSprint, rank, nextRank } = useNinja();
+const { ready, progressOf, isReadyFor, confirmPrerequisite, finishStep, startNextSprint, omeletteProgress, rank, nextRank } = useNinja();
+const { data: allOmelettes } = await useFetch<Omelette[]>("/api/omelettes", { default: () => [] });
+
+// Where to go once it’s hatched: on with a recipe it belongs to, or off to choose one
+const omelettes = computed(() => allOmelettes.value.filter((o) => !!o.sample === !!egg.sample));
+const nextUp = computed(() => omelettes.value.filter((o) => o.eggs.some((e) => e.slug === egg.slug)).map((o) => ({ ...o, ...omeletteProgress(o) })));
 
 const progress = computed(() => progressOf(egg));
 const sprint = computed(() => egg.sprints[progress.value.sprint]!);
@@ -89,14 +94,18 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
     </section>
 
     <section ref="panel" class="panel" tabindex="-1">
-      <NuxtLink class="back" :to="`/wiki/${egg.slug}`">{{ egg.name }} on the wiki</NuxtLink>
+      <NuxtLink class="back" :to="`/eggs/${egg.slug}/about`">About {{ egg.name }}</NuxtLink>
       <p v-if="!ready" class="quiet">Loading your progress…</p>
       <template v-else-if="at === 0 && egg.prerequisite">
         <PrerequisiteForm :item="egg.prerequisite" :confirmed="isReadyFor(egg)" @done="confirm" />
+        <NeedsAdds :egg="egg" check />
       </template>
       <template v-else-if="step">
         <p class="where"><template v-if="egg.sprints.length > 1">Sprint {{ progress.sprint + 1 }} of {{ egg.sprints.length }}: </template>{{ sprint.goal }}</p>
-        <EggFacts v-if="!egg.prerequisite && progress.sprint === 0 && at === 1" :egg="egg" />
+        <template v-if="!egg.prerequisite && progress.sprint === 0 && at === 1">
+          <NeedsAdds :egg="egg" check />
+          <EggFacts :egg="egg" />
+        </template>
         <StepForm :key="`${progress.sprint}-${at}`" :step="step" :piece="PIECES[at - 1]!" :active="at === here" @done="done" @miss="miss" />
       </template>
       <div v-else-if="!progress.hatched && nextSprint" class="stack">
@@ -109,11 +118,23 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
         <h1>{{ egg.outcome ?? "Hatched" }}</h1>
         <p>You hatched “{{ egg.name }}” and earned {{ CLOUT.hatch }} clout. Your rank is {{ RANKS[rank]!.name }}.</p>
         <p class="where">{{ nextRank }}</p>
-        <p v-if="egg.kind === 'pan'"><b>You’re ready to make your first omelette.</b> Your pan is the starting point for every egg you’ll add. Each one solves a problem, and a few together make one big creation. Recipes are on the way.</p>
-        <p v-else><b>First an egg, then an omelette.</b> What you made is a piece you can build on. The next eggs are being made to mix with it, so you can turn small pieces into one big creation.</p>
+        <template v-if="egg.kind === 'pan'">
+          <p><b>You’re ready to make your first omelette.</b> {{ egg.name }} is the starting point for every egg you’ll add. Each one solves a problem, and 3 to 5 together make one bigger app.{{ omelettes.length ? "" : " The first recipe is on its way." }}</p>
+          <NuxtLink v-if="omelettes.length" class="btn gold" to="/recipes">Pick a recipe</NuxtLink>
+        </template>
+        <div v-for="o in nextUp" :key="o.slug" class="next-up">
+          <PanArt :eggs="o.eggs.length" :hatched="o.hatched" :whole="o.done" />
+          <div><h2>{{ o.name }}</h2><p>{{ o.status }}</p></div>
+          <NuxtLink class="btn" :class="{ gold: o === nextUp[0] }" :to="`/recipes/${o.slug}`">{{ o.done ? "See what you made" : "See what’s next" }}</NuxtLink>
+        </div>
+        <section v-if="egg.keepGoing" class="stack">
+          <h2>Keep building your idea</h2>
+          <p>{{ egg.keepGoing.text }}</p>
+          <CodeBlocks :blocks="[egg.keepGoing.code]" />
+        </section>
         <p><b>Heroes contribute.</b> When you’ve made something with AI, turn it into an egg and help the next person start from zero. You can draft yours now. Publishing isn’t open yet.</p>
         <div class="row">
-          <NuxtLink class="btn gold" to="/new">Draft your own egg</NuxtLink>
+          <NuxtLink class="btn" to="/new">Draft your own egg</NuxtLink>
           <NuxtLink class="btn" to="/ninja">See your ninja</NuxtLink>
         </div>
       </div>

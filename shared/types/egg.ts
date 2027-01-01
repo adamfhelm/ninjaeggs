@@ -82,6 +82,20 @@ export interface Sprint {
   steps: Step[];
 }
 
+/** Something a project can have. One egg adds it, and a later egg can need it. */
+export interface Part {
+  id: string;
+  /** Reads well in a list, such as "A website project on your computer" */
+  name: string;
+}
+
+/** What a service costs. Eggs that share an id share the bill. */
+export interface Cost {
+  id: string;
+  dollars: number;
+  per: "month" | "once";
+}
+
 export interface EggSummary {
   slug: string;
   /** A pan starts a project, and eggs add to one. Both are hatched the same way. */
@@ -95,12 +109,22 @@ export interface EggSummary {
   outcome?: string;
   /** What the AI does in this egg */
   ai: string;
-  needs: string;
+  /** Accounts, tools and equipment */
+  haveReady: string;
+  /** What has to exist in their project first */
+  needs: Part[];
+  /** What their project has afterwards */
+  adds: Part[];
   level: Level;
   minutes: number;
   /** What someone starting from nothing pays, such as "$20 for a month of Claude Pro" */
   cost: string;
   costNote?: string;
+  /** The same costs as numbers, to total a recipe */
+  costs: Cost[];
+  soon?: undefined;
+  /** Only shown in development */
+  sample?: true;
   sprintCount: number;
   /** The ids of each sprint's steps, in order */
   stepIds: string[][];
@@ -109,4 +133,6 @@ export interface EggSummary {
 export interface Egg extends EggSummary {
   prerequisite?: Prerequisite;
   sprints: Sprint[];
+  /** Something to try after hatching it, while the next egg is being made */
+  keepGoing?: { text: string; code: CodeBlock };
 }

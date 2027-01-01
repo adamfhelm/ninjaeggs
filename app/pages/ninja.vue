@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { data: eggs } = await useFetch<EggSummary[]>("/api/eggs", { default: () => [] });
-const { ready, progressOf, clout, rank, nextRank } = useNinja();
+const { data: omelettes } = await useFetch<Omelette[]>("/api/omelettes", { default: () => [] });
+const { ready, progressOf, clout, rank, nextRank, hasDraft } = useNinja();
 
 const hatched = computed(() => eggs.value.filter((e) => progressOf(e).hatched));
 useSeoMeta({ title: "My ninja" });
@@ -24,14 +25,20 @@ useSeoMeta({ title: "My ninja" });
         <NinjaEgg :key="String(ready)" :progress="rank" :size="380" theme="classic" expression="determined" />
       </div>
     </section>
+    <section v-if="omelettes.length" class="wrap body">
+      <h2>Your omelettes</h2>
+      <p v-if="omelettes.every((o) => o.sample)" class="quiet">These are samples, and only appear on your computer. This section stays hidden until there’s a real recipe.</p>
+      <div class="cards"><OmeletteCard v-for="o in omelettes" :key="o.slug" :omelette="o" /></div>
+    </section>
     <section class="wrap body">
       <h2>Your clout</h2>
       <p v-if="!hatched.length" class="quiet">None yet. Hatch <NuxtLink to="/">your first egg</NuxtLink> to earn {{ CLOUT.hatch }}.</p>
       <ul v-else class="log">
-        <li v-for="e in hatched" :key="e.slug"><span>Hatched <NuxtLink :to="`/wiki/${e.slug}`">{{ e.name }}</NuxtLink></span><b>+{{ CLOUT.hatch }}</b></li>
+        <li v-for="e in hatched" :key="e.slug"><span>Hatched <NuxtLink :to="`/eggs/${e.slug}/about`">{{ e.name }}</NuxtLink></span><b>+{{ CLOUT.hatch }}</b></li>
         <li><b>Total</b><b>{{ clout }}</b></li>
       </ul>
       <p class="quiet">Your progress is saved only in this browser.</p>
+      <p><NuxtLink to="/new">{{ hasDraft ? "Continue your egg draft" : "Draft an egg of your own" }}</NuxtLink></p>
       <ResetButton />
     </section>
   </main>

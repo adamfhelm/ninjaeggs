@@ -26,7 +26,12 @@ export interface Draft {
   about: string;
   category: Category;
   ai: string;
+  /** What people should have ready. The name is from before eggs had Needs and Adds. */
   needs: string;
+  // These are missing from drafts saved before they were asked
+  needsFirst?: string;
+  adds?: string;
+  fold?: string;
   level: Level;
   minutes: number | "";
   cost?: string; // missing from drafts saved before this was asked

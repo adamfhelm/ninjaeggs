@@ -37,4 +37,14 @@ export const START_CLAUDE: Record<System, string> = {
   windows: `cd "$HOME\\${PROJECTS_FOLDER}"; claude`,
 };
 
+/** Adds up costs, counting a shared bill once */
+export function totalCost(costs: Cost[]): string {
+  const bills = [...new Map(costs.map((c) => [c.id, c])).values()];
+  const sum = (per: Cost["per"]) => bills.filter((c) => c.per === per).reduce((n, c) => n + c.dollars, 0);
+  const parts = [];
+  if (sum("month")) parts.push(`$${sum("month")} a month`);
+  if (sum("once")) parts.push(`$${sum("once")} once`);
+  return parts.join(", plus ") || "Free";
+}
+
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
