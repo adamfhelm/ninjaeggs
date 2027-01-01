@@ -1,4 +1,4 @@
-export const blankNinja = (): SavedNinja => ({ version: 2, progress: {}, folder: "", confirmed: [], notes: {}, draft: null });
+export const blankNinja = (): SavedNinja => ({ version: 2, progress: {}, confirmed: [], notes: {}, draft: null });
 
 const blankSprint = (): Draft["sprints"][number] => ({
   goal: "",
@@ -47,7 +47,7 @@ export function useNinja() {
     if (egg.prerequisite && !isReadyFor(egg)) saved.value.confirmed.push(egg.prerequisite.id);
   }
 
-  const hasProgress = computed(() => Object.keys(saved.value.progress).length > 0 || saved.value.confirmed.length > 0 || !!saved.value.folder);
+  const hasProgress = computed(() => Object.keys(saved.value.progress).length > 0 || saved.value.confirmed.length > 0);
   function resetProgress() {
     saved.value = { ...blankNinja(), draft: saved.value.draft };
   }

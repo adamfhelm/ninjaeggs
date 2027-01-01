@@ -15,7 +15,7 @@ function reset() {
   <div v-if="hasProgress" class="reset">
     <button v-if="!asking" type="button" class="btn" @click="asking = true">Reset my progress</button>
     <template v-else>
-      <p role="alert"><b>Start again from zero?</b> This clears your steps, notes, clout, rank and saved folder address in this browser. Egg drafts are kept, and nothing on your computer is deleted.</p>
+      <p role="alert"><b>Start again from zero?</b> This clears your steps, notes, clout and rank in this browser. Egg drafts are kept, and nothing on your computer is deleted.</p>
       <div class="row">
         <button type="button" class="btn danger" @click="reset">Yes, reset</button>
         <button type="button" class="btn" @click="asking = false">Cancel</button>

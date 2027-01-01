@@ -37,15 +37,4 @@ export const START_CLAUDE: Record<System, string> = {
   windows: `cd "$HOME\\${PROJECTS_FOLDER}"; claude`,
 };
 
-/** Tidies a pasted path. Returns "" unless it's a full path to the projects folder that Claude Code's links accept. */
-export function cleanFolder(pasted: string): string {
-  const path = pasted.trim().replace(/^["']|["']$/g, "").replace(/(?<=.)[\\/]+$/, "");
-  const full = /^\/[^/]/.test(path) || /^[a-z]:\\[^\\]/i.test(path);
-  // eslint-disable-next-line no-control-regex
-  if (full && path.split(/[\\/]/).pop() === PROJECTS_FOLDER && !/(^|[\\/])\.\.([\\/]|$)|[\u0000-\u001f\u007f]|[%$>"]/.test(path)) return path;
-  // People often copy the prompt or the command along with it, so look for the folder inside what they pasted
-  const found = pasted.match(new RegExp(`(?:/Users/|/home/|[a-z]:\\\\Users\\\\)[^\\\\/<>:"|?*$%~\\n\\r]+[\\\\/]${PROJECTS_FOLDER}`, "gi"));
-  return found?.pop() ?? "";
-}
-
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

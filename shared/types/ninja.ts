@@ -38,8 +38,6 @@ export interface Draft {
 export interface SavedNinja {
   version: 2;
   progress: Record<string, SavedProgress>;
-  /** Full path of their folder for AI projects, or "" */
-  folder: string;
   /** Ids of the prerequisites they have confirmed */
   confirmed: string[];
   /** What a ninja wrote for an egg's "write" steps, by egg slug */

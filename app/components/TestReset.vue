@@ -4,14 +4,13 @@
 const props = defineProps<{ egg?: Egg }>();
 const { saved } = useNinja();
 
-/** 0 clears everything but egg drafts. 1 to 5 restarts at that step, keeping the sign-up tick and the folder. */
+/** 0 clears everything but egg drafts. 1 to 5 restarts at that step, keeping the sign-up tick. */
 async function resetTo(step: number) {
   const egg = props.egg;
   saved.value = {
     ...blankNinja(),
     draft: saved.value.draft,
     ...(egg && step > 0 && {
-      folder: saved.value.folder,
       confirmed: egg.prerequisite ? [egg.prerequisite.id] : [],
       progress: step > 1 ? { [egg.slug]: { sprint: 0, done: egg.stepIds[0]!.slice(0, step - 1), hatched: false } } : {},
     }),
