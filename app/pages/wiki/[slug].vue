@@ -2,7 +2,7 @@
 const egg = await useEgg();
 const { saved, ready, isReadyFor, progressOf, hasStarted } = useNinja();
 
-const hatched = computed(() => progressOf(egg.slug).hatched);
+const hatched = computed(() => progressOf(egg).hatched);
 const notes = computed(() => saved.value.notes[egg.slug] ?? []);
 
 // The wiki lists every command at once, instead of walking through them
@@ -14,6 +14,11 @@ const commandBlocks = (step: Step): CodeBlock[] => (step.terminal?.commands ?? [
         { kind: "command", label: `${c.label} on Windows, in PowerShell`, text: c.text.windows },
       ],
 );
+function blocksOf(step: Step): CodeBlock[] {
+  const commands = commandBlocks(step);
+  const code = step.code ?? [];
+  return step.terminal?.codeFirst ? [...code, ...commands] : [...commands, ...code];
+}
 
 useSeoMeta({ title: egg.name, description: egg.about, ogTitle: egg.name, ogDescription: egg.about });
 </script>
@@ -38,7 +43,8 @@ useSeoMeta({ title: egg.name, description: egg.about, ogTitle: egg.name, ogDescr
             <p>{{ step.text }}</p>
             <p v-if="step.link"><a :href="step.link.url" target="_blank" rel="noopener">{{ step.link.label }}</a></p>
             <p v-if="step.notice" class="notice">{{ step.notice }}</p>
-            <CodeBlocks v-if="step.terminal || step.code" :blocks="[...commandBlocks(step), ...(step.code ?? [])]" />
+            <BehindTheScenes v-if="step.explain" :info="step.explain" />
+            <CodeBlocks v-if="step.terminal || step.code" :blocks="blocksOf(step)" />
           </li>
         </ol>
       </section>

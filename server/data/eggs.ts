@@ -1,43 +1,46 @@
 // The published eggs. A database replaces this once people can publish their own.
 
-// The first egg's project folder, in the person's home folder
+const PROJECTS = PROJECTS_FOLDER;
+// The first egg's folder, inside it
 const FOLDER = "ninjaeggs-webdev";
-// Address of Adam's Nuxt template, such as https://github.com/owner/name.git. It must be public.
-const TEMPLATE_REPO = "";
-const CLONE = `git clone ${TEMPLATE_REPO || "[template link]"} .`; // the dot clones into the open folder
+// The template for the egg harness, kept as its own project. It must stay public.
+const TEMPLATE_REPO = "https://github.com/adamfhelm/nuxt4-template.git";
+// Where the template runs on the learner's computer. Its .vscode/tasks.json has Claude use 3000, or 3010 if that's
+// taken, which it is while Ninjaeggs itself runs locally.
+const SITE = import.meta.dev ? "http://localhost:3010" : "http://localhost:3000";
+const IN_CLAUDE = "Copy this, click in the terminal where Claude is running in VS Code, paste it, and press Enter.";
 
-const eggs: Omit<Egg, "sprintCount">[] = [
+const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
   {
     slug: "become-a-webdeveloper",
-    name: "Become a web developer",
+    name: "Get started with Claude Code and use AI to bring an idea to life",
     by: "adam",
     theme: "classic",
     category: "Prompting",
-    about: "Start with nothing and finish with a web platform that will scale with your ideas as you interact with Claude.",
-    outcome: "You are now a web developer",
+    about: "Lay the foundation: get up and running with Claude Code, then use AI to bring an idea to life.",
+    outcome: "You’re up and running with Claude Code, and your first idea has come to life",
     ai: "You tell Claude your ideas, and Claude Code builds them into your egg harness.",
     needs: "A paid Claude plan, Google Chrome, and a computer",
     level: "Beginner",
-    minutes: 45,
+    minutes: 30,
     // Checked 2026-12-30 at https://claude.com/pricing
-    cost: "$20 per month to manifest your ideas with Claude Pro",
-    costNote: "Everything else you’ll use is free. If you already pay for Claude, there’s nothing extra to buy. Pro renews each month until you cancel, and the price can vary by country.",
+    cost: "$20 per month to manifest your ideas in this community with Claude Pro",
     prerequisite: {
       id: "claude",
       name: "sign up for Claude",
-      text: "You’ll do every step of this egg with Claude, so you need an account before you start. Choose Pro, which is $20 per month, or a bigger plan. They include Claude Code, the tool you’ll build with. The free plan doesn’t.",
+      text: "You’ll do every step of this egg with Claude, so you need an account before you start. Choose Pro, which is $20 per month, or a bigger plan. They include Claude Code, the tool you’ll build with. The free plan doesn’t. Everything else you’ll use is free. If you already pay for Claude, there’s nothing extra to buy. Pro renews each month until you cancel, and the price can vary by country.",
       link: { label: "Sign up for Claude", url: "https://claude.com/pricing" },
       confirm: "I’ve signed up, and I’m on Pro or a bigger plan",
     },
     sprints: [
       {
-        goal: "From nothing to a web platform that scales with your ideas",
+        goal: "Get up and running with Claude Code, then use AI to bring an idea to life",
         steps: [
           {
-            name: "Claude Code",
-            text: "Install Claude Code, so Claude can build on your computer. You’ll do it in the terminal, a window where you type commands. There are three to copy and paste.",
+            id: "claude-code",
+            name: "Install Claude Code",
+            text: "Claude Code is the AI tool you’ll build with. You’ll start in the terminal, a window where you type commands. Copy and paste four of them, and then Claude takes over.",
             terminal: {
-              where: "system",
               commands: [
                 {
                   label: "Install Claude Code",
@@ -50,91 +53,152 @@ const eggs: Omit<Egg, "sprintCount">[] = [
                 },
                 {
                   label: "Check that it worked",
-                  before: "Close the terminal and open a new one, so it can find Claude Code.",
+                  // A new tab keeps the terminal where they put it. PowerShell's own window has no tabs.
+                  before: {
+                    mac: "Click the terminal, then press Command and T together. That opens a new tab, which can find Claude Code.",
+                    linux: "Click the terminal, then press Ctrl, Shift and T together. That opens a new tab, which can find Claude Code.",
+                    windows: "Close the terminal and open a new one, so it can find Claude Code. Put it back on the right half.",
+                  },
                   text: "claude --version",
-                  after: "It prints a version number. Copy that, because you’ll paste it below to finish this step.",
+                  after: "It prints a version number, such as 2.1.0. That means Claude Code is installed. If the command isn’t found, open another one and try again.",
+                },
+                {
+                  label: "Make a folder for your AI projects",
+                  before: `Everything you build with Claude can live in one place. This makes a folder called ${PROJECTS} and moves you into it.`,
+                  text: {
+                    mac: `mkdir -p ~/${PROJECTS} && cd ~/${PROJECTS} && pwd`,
+                    linux: `mkdir -p ~/${PROJECTS} && cd ~/${PROJECTS} && pwd`,
+                    windows: `mkdir -Force "$HOME\\${PROJECTS}" | Out-Null; cd "$HOME\\${PROJECTS}"; (pwd).Path`,
+                  },
+                  after: `It prints where the folder is. The line ends in ${PROJECTS}.`,
                 },
                 {
                   label: "Start Claude Code",
-                  text: "claude",
-                  after: "Sign in with your Claude account when it asks. Then type “hi” and press Enter. After that, this page can open Claude Code for you.",
+                  before: "This goes to your new folder, then starts Claude there.",
+                  text: START_CLAUDE,
+                  after: "Sign in with your Claude account when it asks. If it asks whether you trust this folder, say yes, because you just made it. Leave it running, because you’ll send it your first job next.",
                 },
               ],
+              last: { label: "Have Claude stock your ninja toolbox", done: "Claude says my tools are ready" },
+            },
+            explain: {
+              title: "What’s going in your toolbox",
+              terms: [
+                { name: "Node.js", text: "Runs your website on your computer. Without it, your site can’t start." },
+                { name: "Git", text: "Copies the template you’ll start from, and can keep a history of your changes so you can go back if something breaks." },
+              ],
+              note: "You don’t need to learn either one now. This is the first job you’ll give Claude: it checks what you already have, then installs what’s missing. It may ask you to approve things or type your computer’s password.",
             },
             code: [
               {
                 kind: "prompt",
-                label: "Once you’ve said hi, try opening it from here",
-                text: "I’m about to build my first web platform with you. Check whether Node.js and Git are installed on this computer, and help me install them if they aren’t.",
-                openIn: "terminal",
+                label: "Ask Claude to install Node.js and Git",
+                text: "I'm new to this. Please set up two tools on this computer: Node.js (the current LTS version) and Git. Check whether I already have them, and only install what's missing. If my Node.js is older than 20.19, help me get a newer one. Tell me in plain words what you're doing, and ask me before you install anything. Check that both work, tell me they're ready, and stop there. I'll choose what to build in a later step, so don't ask me about it yet.",
+                forClaude: true,
               },
             ],
             link: { label: "Claude Code quickstart", url: "https://code.claude.com/docs/en/quickstart" },
-            check: {
-              kind: "paste",
-              label: "Paste what “claude --version” prints.",
-              pattern: "\\d+\\.\\d+\\.\\d+",
-              hint: "That doesn’t look like a version number. If the command wasn’t found, open a new terminal window and try again.",
-              example: "2.1.0 (Claude Code)",
-            },
+            check: { kind: "tick", label: "Claude Code works, and Claude says my tools are ready" },
           },
           {
-            name: "Browser",
-            text: "Add Claude to your browser, so it can use websites with you. In Google Chrome, add the Claude extension and sign in with your Claude account. Then click the Claude icon in the toolbar and say hi.",
+            id: "browser",
+            name: "Connect your browser",
+            text: "Add your browser to the toolbox, so Claude can use websites with you. In Google Chrome, add the Claude extension and sign in with your Claude account. Then click the Claude icon in the toolbar and say hi.",
             link: { label: "Add Claude to Chrome", url: "https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn" },
             check: { kind: "tick", label: "Claude answers me in Chrome" },
           },
           {
-            name: "VS Code",
-            text: `Have Claude set up VS Code, the app where you’ll build together. It will also make a folder for your project, called ${FOLDER}. Open Claude Code with the button below and press Enter. If it asks to use your browser, choose “Yes, use my browser”. If VS Code asks whether you trust the folder, say yes, because it’s yours.`,
-            code: [
-              {
-                kind: "prompt",
-                label: "Ask Claude to set up VS Code and your folder",
-                text: `Set up VS Code on this computer for me. Check whether it’s already installed. If it isn’t, download it from code.visualstudio.com and install it. Then add the Claude Code extension by Anthropic (anthropic.claude-code). Create a new, empty folder called ${FOLDER} in my home folder. If it already exists and has files in it, don’t change it, and ask me what to do. Open VS Code in that folder, and show me how to open Claude there and sign in. Leave the folder empty, because I’ll clone a template into it next. I’m new to this, so explain each step and ask me before you install anything.`,
-                openIn: "terminal",
-              },
-            ],
-            check: { kind: "tick", label: `VS Code is open in ${FOLDER}, and Claude answers me there` },
-          },
-          {
-            name: "Egg harness",
-            text: `Set up your egg harness, the web platform your ideas will grow on. It starts from Adam’s Nuxt template. You’ll clone it, which means copying it from GitHub into your ${FOLDER} folder. Run three commands in VS Code, or have Claude do it with you.`,
-            notice: TEMPLATE_REPO ? undefined : "The template link is still to be added, so the first command won’t work yet.",
-            terminal: {
-              where: "vscode",
-              folder: FOLDER,
-              commands: [
-                { label: "Clone the template", text: CLONE, after: "The template’s files appear in the list on the left. Include the dot at the end: it puts them in the folder you have open." },
-                { label: "Install the packages", text: "npm install", after: "Wait until it finishes and you can type again." },
-                { label: "Start your egg harness", text: "npm run dev", after: "Leave it running, and open localhost:3000 in your browser." },
+            id: "vs-code",
+            name: "Set up your workspace",
+            cheer: {
+              title: "You’re becoming a professional",
+              text: "You used the terminal and put Claude to work on your computer. Next, you’ll move into the kind of workspace professional developers build in.",
+            },
+            text: "Your workspace is a program called VS Code, where your website and Claude sit side by side. Claude will set it up and download a starter website, your egg harness. If it asks to use your browser, choose “Yes, use my browser”.",
+            explain: {
+              title: "What is VS Code?",
+              terms: [
+                { name: "The app", text: "VS Code is short for Visual Studio Code. It’s a free app from Microsoft for writing code, and many professional developers use it every day. It keeps your whole project in one window." },
+                { name: "Explorer", text: "The list on the left shows every file in your project. New files appear there as Claude makes them." },
+                { name: "Code", text: "Click a file to read it in the middle of the window. When Claude edits a file, it shows you what it’s adding and what it’s taking out." },
+                { name: "Claude", text: "Claude Code runs in the terminal, a panel at the bottom of the same window. Ask it for a change, watch it work, and press Esc to stop it whenever you like." },
               ],
+              note: "You don’t have to understand every line. When something makes you curious, ask Claude “What does this do?” That’s how you’ll learn to read code, one question at a time.",
             },
             code: [
               {
                 kind: "prompt",
-                label: "Or have Claude do it with you",
-                text: `Help me set up my egg harness, the web platform I’ll build my ideas on, in this folder, which should be ${FOLDER} and empty. If it isn’t, stop and ask me. Clone the template straight into it with: ${CLONE} Then check that Node.js is installed, install the project’s packages, start the site, and tell me which address to open in my browser. Explain each command before you run it.`,
-                openIn: "vscode",
+                label: "Ask Claude to set up VS Code and your egg harness",
+                text: `I'm new to this, so explain each step in plain words and ask me before you install anything.
+
+1. Install VS Code if I don't have it, then its extension anthropic.claude-code.
+2. Clone ${TEMPLATE_REPO} into ~/${PROJECTS}/${FOLDER}, with its files directly in it, not in a subfolder. If it already has this template, carry on. If it has other files, leave them alone and ask me.
+3. Run npm install there with Node 20.19 or newer.
+4. Open that folder in VS Code, with the Explorer showing.
+
+Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
+                forClaude: true,
               },
             ],
-            check: { kind: "tick", label: "My egg harness runs in my browser" },
+            terminal: {
+              codeFirst: true,
+              // The template's .vscode folder hides VS Code's own AI chat, and has Claude ask about launching
+              opening: {
+                label: "Meet Claude in VS Code",
+                text: [
+                  `When Claude says everything is ready, go to the VS Code window. Your website’s files are on the left, under ${FOLDER.toUpperCase()}.`,
+                  "If you see “Restricted Mode”, click Manage, then Trust, and close the page that opened. If a message asks about automatic tasks, click Allow. That covers every folder you trust in VS Code, so only trust folders you know.",
+                  "Claude starts at the bottom of the window. If it asks whether you trust this folder, say yes. No Claude? Choose Terminal in the top menu, then New Terminal, type “claude” and press Enter. Then ask it to launch your web application.",
+                ],
+                done: "I can see Claude in VS Code",
+              },
+              commands: [],
+              last: {
+                label: "Launch your web application",
+                text: [
+                  "Claude asks if you want to launch your web application. Type “yes” and press Enter. If it asks to run a command, read it and approve it.",
+                  "When it’s running, open it with this button, or use the address Claude gave you.",
+                  "Only you can see it for now. Keep VS Code and Claude open, because it stops when they close. You can close the other terminal window.",
+                ],
+                open: { label: "Open my web application", url: SITE },
+                done: "I can see it. On to the next step",
+              },
+            },
+            check: { kind: "tick", label: "My site is running in my browser, and Claude is ready for my idea in VS Code" },
           },
           {
-            name: "Your idea",
-            text: `Tell Claude your idea and watch your egg harness grow. With ${FOLDER} open in VS Code, start with this prompt and swap in your own idea. Whenever you have another one, tell Claude and build on what you have.`,
+            id: "plan",
+            name: "Plan your idea",
+            text: "Agree on the pages with Claude before it writes any code. Swap your own idea into this prompt, then answer Claude’s questions and change anything you don’t like. A small plan is a good plan: you can always add more later.",
             code: [
               {
                 kind: "prompt",
-                label: "Prompt for Claude",
-                text: "Read this project and explain how it is laid out. Then help me turn it into [my idea], for [who it is for]. Plan the pages with me before you write any code, and check that the site still runs after each change.",
-                openIn: "vscode",
+                label: "Plan it with Claude",
+                text: "I want to turn this project into [my idea], for [who it is for]. Read the project first, then help me plan it. Ask me one question at a time until you understand my idea. Then suggest a small set of pages, say what each one is for, and tell me which one to build first. When I agree, save the plan in a file called PLAN.md. Don’t write any code yet.",
+                note: IN_CLAUDE,
+              },
+            ],
+            check: { kind: "tick", label: "Claude and I agree on a plan, and it’s saved in PLAN.md" },
+          },
+          {
+            id: "first-page",
+            name: "Build your first app",
+            text: "Watch your own idea come to life in your web browser. Claude builds the first page from your plan, and you follow along: click PLAN.md or any other file in the Explorer to read it. Keep your site open in the browser, and tell Claude what you’d like to change.",
+            code: [
+              {
+                kind: "prompt",
+                label: "Build it with Claude",
+                text: "Read PLAN.md and build the first page we agreed on, and only that page. Work in small steps, and tell me what you’re changing as you go. Make sure I can reach the page from the site’s menu. If my website isn’t running, start it. When you’re done, check that the page works, and give me its address so I can see it.",
+                note: IN_CLAUDE,
               },
             ],
             check: {
-              kind: "write",
-              label: "What are you building with your egg harness?",
-              example: "A site where my running club posts routes and picks one each week.",
+              kind: "tick",
+              label: "I can see my own page on my site",
+              ask: {
+                label: "What did you and Claude build?",
+                example: "A site where my running club posts routes and picks one each week. I built the routes page first.",
+              },
             },
           },
         ],
@@ -143,9 +207,11 @@ const eggs: Omit<Egg, "sprintCount">[] = [
   },
 ];
 
-export const listEggs = (): EggSummary[] => eggs.map(({ sprints, ...egg }) => ({ ...egg, sprintCount: sprints.length }));
+const summaryOf = (sprints: Sprint[]) => ({ sprintCount: sprints.length, stepIds: sprints.map((s) => s.steps.map((step) => step.id)) });
+
+export const listEggs = (): EggSummary[] => eggs.map(({ sprints, ...egg }) => ({ ...egg, ...summaryOf(sprints) }));
 
 export function findEgg(slug: string): Egg | undefined {
   const egg = eggs.find((e) => e.slug === slug);
-  return egg && { ...egg, sprintCount: egg.sprints.length };
+  return egg && { ...egg, ...summaryOf(egg.sprints) };
 }

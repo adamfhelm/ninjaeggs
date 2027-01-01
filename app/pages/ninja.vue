@@ -1,14 +1,8 @@
 <script setup lang="ts">
 const { data: eggs } = await useFetch<EggSummary[]>("/api/eggs", { default: () => [] });
-const { saved, ready, progressOf, clout, rank, nextRank } = useNinja();
+const { ready, progressOf, clout, rank, nextRank } = useNinja();
 
-const hatched = computed(() => eggs.value.filter((e) => progressOf(e.slug).hatched));
-const confirming = ref(false);
-function clear() {
-  saved.value = { ...blankNinja(), draft: saved.value.draft };
-  confirming.value = false;
-}
-
+const hatched = computed(() => eggs.value.filter((e) => progressOf(e).hatched));
 useSeoMeta({ title: "My ninja" });
 </script>
 
@@ -38,13 +32,7 @@ useSeoMeta({ title: "My ninja" });
         <li><b>Total</b><b>{{ clout }}</b></li>
       </ul>
       <p class="quiet">Your progress is saved only in this browser.</p>
-      <div v-if="Object.keys(saved.progress).length" class="row">
-        <button v-if="!confirming" class="btn" @click="confirming = true">Clear my progress</button>
-        <template v-else>
-          <button class="btn danger" @click="clear">Yes, clear my progress and notes</button>
-          <button class="btn" @click="confirming = false">Keep it</button>
-        </template>
-      </div>
+      <ResetButton />
     </section>
   </main>
 </template>

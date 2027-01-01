@@ -30,7 +30,7 @@ useSeoMeta({ title: "Wiki", description: "Things people have built with AI, with
           <li v-for="e in c.eggs" :key="e.slug">
             <NuxtLink :to="`/wiki/${e.slug}`">{{ e.name }}</NuxtLink>
             <span>{{ e.about }}</span>
-            <span>by {{ e.by }}, {{ e.level.toLowerCase() }}, about {{ e.minutes }} min, {{ e.cost }}<b v-if="progressOf(e.slug).hatched">, hatched by you</b></span>
+            <span>by {{ e.by }}, {{ e.level.toLowerCase() }}, {{ e.minutes }} min or less, {{ e.cost }}<b v-if="progressOf(e).hatched">, hatched by you</b></span>
           </li>
         </ul>
         <p v-else class="quiet">{{ search.trim() ? "No matches here." : "No eggs yet." }}</p>

@@ -2,7 +2,7 @@
 const egg = await useEgg();
 const { ready, progressOf, isReadyFor, confirmPrerequisite, finishStep, startNextSprint, rank, nextRank } = useNinja();
 
-const progress = computed(() => progressOf(egg.slug));
+const progress = computed(() => progressOf(egg));
 const sprint = computed(() => egg.sprints[progress.value.sprint]!);
 const nameOf = (i: number) => (i === 0 ? "Sign up" : sprint.value.steps[i - 1]?.name ?? "The end");
 
@@ -20,8 +20,8 @@ const step = computed(() => sprint.value.steps[at.value - 1]);
 async function look(i: number) {
   if (i === at.value) return;
   await navigateTo({ query: i === here.value ? {} : { step: i } });
-  showPanel();
 }
+watch(() => route.query.step, showPanel); // the browser's back button changes steps too
 const nextSprint = computed(() => egg.sprints[progress.value.sprint + 1]);
 
 const hero = ref<{ shake: () => void } | null>(null);
@@ -35,7 +35,7 @@ const expression = computed(() => {
 async function showPanel() {
   await nextTick();
   panel.value?.focus({ preventScroll: true });
-  panel.value?.scrollIntoView({ block: "nearest" });
+  window.scrollTo(0, 0);
 }
 async function done(note?: string) {
   finishStep(egg, note);
@@ -48,6 +48,11 @@ async function confirm() {
   await navigateTo({ query: {} });
   showPanel();
 }
+async function restart() {
+  streak.value = 0;
+  await navigateTo({ query: {} });
+  showPanel();
+}
 function miss() {
   streak.value = 0;
   hero.value?.shake();
@@ -57,6 +62,9 @@ function next() {
   streak.value = 0;
   showPanel();
 }
+
+// For testing the workflow. Left out of the published site.
+const TestReset = import.meta.dev ? defineAsyncComponent(() => import("~/components/TestReset.vue")) : null;
 
 useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
 </script>
@@ -85,7 +93,6 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
       <p v-if="!ready" class="quiet">Loading your progress…</p>
       <template v-else-if="at === 0 && egg.prerequisite">
         <PrerequisiteForm :item="egg.prerequisite" :confirmed="isReadyFor(egg)" @done="confirm" />
-        <EggFacts :egg="egg" />
       </template>
       <template v-else-if="step">
         <p class="where"><template v-if="egg.sprints.length > 1">Sprint {{ progress.sprint + 1 }} of {{ egg.sprints.length }}: </template>{{ sprint.goal }}</p>
@@ -102,6 +109,7 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
         <h1>{{ egg.outcome ?? "Hatched" }}</h1>
         <p>You hatched “{{ egg.name }}” and earned {{ CLOUT.hatch }} clout. Your rank is {{ RANKS[rank]!.name }}.</p>
         <p class="where">{{ nextRank }}</p>
+        <p><b>First an egg, then an omelette.</b> What you made is a piece you can build on. The next eggs are being made to mix with it, so you can turn small pieces into one big creation.</p>
         <p><b>Heroes contribute.</b> When you’ve made something with AI, turn it into an egg and help the next person start from zero. You can draft yours now. Publishing isn’t open yet.</p>
         <div class="row">
           <NuxtLink class="btn gold" to="/new">Draft your own egg</NuxtLink>
@@ -118,7 +126,9 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
           <button v-if="at > START" type="button" class="link" @click="look(at - 1)">← Back: {{ nameOf(at - 1) }}</button>
           <button v-if="at < last" type="button" class="link next" @click="look(at + 1)">Next: {{ nameOf(at + 1) }} →</button>
         </nav>
+        <ResetButton @reset="restart" />
       </template>
     </section>
+    <component :is="TestReset" v-if="TestReset && ready" :egg="egg" />
   </main>
 </template>

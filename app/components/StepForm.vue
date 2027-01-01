@@ -9,6 +9,13 @@ const ticked = ref(false);
 const text = ref("");
 const error = ref("");
 
+/** The question to answer in writing, if there is one and it's time for it */
+const question = computed(() => {
+  const check = props.step.check;
+  if (check.kind !== "tick") return check;
+  return ticked.value ? check.ask : undefined;
+});
+
 function submit() {
   const check = props.step.check;
   const answer = text.value.trim();
@@ -18,10 +25,10 @@ function submit() {
   } else if (check.kind === "paste" && !new RegExp(check.pattern, "i").test(answer)) {
     error.value = check.hint;
     emit("miss");
-  } else if (check.kind === "write" && answer.length < 10) {
+  } else if (check.kind !== "paste" && question.value && answer.length < 10) {
     error.value = "Write a sentence first.";
   } else {
-    emit("done", check.kind === "write" ? answer : undefined);
+    emit("done", check.kind !== "paste" && question.value ? answer : undefined);
   }
 }
 </script>
@@ -29,20 +36,34 @@ function submit() {
 <template>
   <form @submit.prevent="submit" @input="error = ''">
     <h1>{{ step.name }}</h1>
+    <section v-if="active && step.cheer" class="cheer">
+      <h2>{{ step.cheer.title }}</h2>
+      <p>{{ step.cheer.text }}</p>
+    </section>
     <p>{{ step.text }}</p>
     <p v-if="step.link"><a :href="step.link.url" target="_blank" rel="noopener">{{ step.link.label }}</a></p>
     <p v-if="step.notice" class="notice">{{ step.notice }}</p>
-    <TerminalGuide v-if="step.terminal" :guide="step.terminal" />
-    <CodeBlocks v-if="step.code" :blocks="step.code" />
+    <template v-if="step.terminal?.codeFirst">
+      <BehindTheScenes v-if="step.explain" :info="step.explain" />
+      <CodeBlocks v-if="step.code" :blocks="step.code" />
+    </template>
+    <TerminalGuide v-if="step.terminal" :guide="step.terminal" @finish="active ? emit('done') : undefined">
+      <BehindTheScenes v-if="step.explain" :info="step.explain" />
+      <CodeBlocks v-if="step.code" :blocks="step.code" />
+    </TerminalGuide>
+    <template v-if="!step.terminal?.last && !step.terminal?.codeFirst">
+      <BehindTheScenes v-if="step.explain" :info="step.explain" />
+      <CodeBlocks v-if="step.code" :blocks="step.code" />
+    </template>
 
-    <template v-if="active">
+    <template v-if="active && !step.terminal?.last?.open">
       <label v-if="step.check.kind === 'tick'" class="opt" :class="{ on: ticked }">
         <input v-model="ticked" type="checkbox">{{ step.check.label }}
       </label>
-      <div v-else class="field">
-        <label for="answer">{{ step.check.label }}</label>
-        <textarea id="answer" v-model="text" rows="3" maxlength="2000" :aria-describedby="step.check.example ? 'example' : undefined" />
-        <p v-if="step.check.example" id="example" class="quiet">Example: {{ step.check.example }}</p>
+      <div v-if="question" class="field">
+        <label for="answer">{{ question.label }}</label>
+        <textarea id="answer" v-model="text" rows="3" maxlength="2000" :aria-describedby="question.example ? 'example' : undefined" />
+        <p v-if="question.example" id="example" class="quiet">Example: {{ question.example }}</p>
       </div>
 
       <p class="err" role="alert">{{ error }}</p>
