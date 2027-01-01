@@ -3,7 +3,7 @@
 const PROJECTS = PROJECTS_FOLDER;
 // The first egg's folder, inside it
 const FOLDER = "ninjaeggs-webdev";
-// The template for the egg harness, kept as its own project. It must stay public.
+// The starter website for The Pan, kept as its own project. It must stay public.
 const TEMPLATE_REPO = "https://github.com/adamfhelm/nuxt4-template.git";
 // Where the template runs on the learner's computer. Its .vscode/tasks.json has Claude use 3000, or 3010 if that's
 // taken, which it is while Ninjaeggs itself runs locally.
@@ -13,13 +13,14 @@ const IN_CLAUDE = "Copy this, click in the terminal where Claude is running in V
 const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
   {
     slug: "become-a-webdeveloper",
-    name: "Get started with Claude Code and use AI to bring an idea to life",
+    kind: "pan",
+    name: "The Pan",
     by: "adam",
     theme: "classic",
     category: "Prompting",
-    about: "Lay the foundation: get up and running with Claude Code, then use AI to bring an idea to life.",
+    about: "Set up Claude Code and bring your first idea to life in 30 minutes or less.",
     outcome: "You’re up and running with Claude Code, and your first idea has come to life",
-    ai: "You tell Claude your ideas, and Claude Code builds them into your egg harness.",
+    ai: "You tell Claude your ideas, and Claude Code builds them into your website.",
     needs: "A paid Claude plan, Google Chrome, and a computer",
     level: "Beginner",
     minutes: 30,
@@ -114,7 +115,7 @@ const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
               title: "You’re becoming a professional",
               text: "You used the terminal and put Claude to work on your computer. Next, you’ll move into the kind of workspace professional developers build in.",
             },
-            text: "Your workspace is a program called VS Code, where your website and Claude sit side by side. Claude will set it up and download a starter website, your egg harness. If it asks to use your browser, choose “Yes, use my browser”.",
+            text: "Your workspace is a program called VS Code, where your website and Claude sit side by side. Claude will set it up and download a starter website for you to build on. If it asks to use your browser, choose “Yes, use my browser”.",
             explain: {
               title: "What is VS Code?",
               terms: [
@@ -128,7 +129,7 @@ const eggs: Omit<Egg, "sprintCount" | "stepIds">[] = [
             code: [
               {
                 kind: "prompt",
-                label: "Ask Claude to set up VS Code and your egg harness",
+                label: "Ask Claude to set up VS Code and your starter website",
                 text: `I'm new to this, so explain each step in plain words and ask me before you install anything.
 
 1. Install VS Code if I don't have it, then its extension anthropic.claude-code.

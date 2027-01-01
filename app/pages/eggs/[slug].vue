@@ -109,7 +109,8 @@ useSeoMeta({ title: `Build: ${egg.name}`, description: egg.about });
         <h1>{{ egg.outcome ?? "Hatched" }}</h1>
         <p>You hatched “{{ egg.name }}” and earned {{ CLOUT.hatch }} clout. Your rank is {{ RANKS[rank]!.name }}.</p>
         <p class="where">{{ nextRank }}</p>
-        <p><b>First an egg, then an omelette.</b> What you made is a piece you can build on. The next eggs are being made to mix with it, so you can turn small pieces into one big creation.</p>
+        <p v-if="egg.kind === 'pan'"><b>You’re ready to make your first omelette.</b> Your pan is the starting point for every egg you’ll add. Each one solves a problem, and a few together make one big creation. Recipes are on the way.</p>
+        <p v-else><b>First an egg, then an omelette.</b> What you made is a piece you can build on. The next eggs are being made to mix with it, so you can turn small pieces into one big creation.</p>
         <p><b>Heroes contribute.</b> When you’ve made something with AI, turn it into an egg and help the next person start from zero. You can draft yours now. Publishing isn’t open yet.</p>
         <div class="row">
           <NuxtLink class="btn gold" to="/new">Draft your own egg</NuxtLink>

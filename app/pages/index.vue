@@ -54,10 +54,10 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
       <div class="story">
         <div>
           <h2>First an egg. Then an omelette.</h2>
-          <p>It starts with one egg that solves a problem. Once hatched, it works and makes you happy. The next egg teaches it a new trick. Then another ninja shares an egg that solves a problem you’d never thought of, or never knew how to solve, and you mix that in too.</p>
+          <p>It starts with a pan: your tools, and a website of your own to build on. Then you add one egg that solves a problem. Once hatched, it works and makes you happy. The next egg teaches it a new trick. Then another ninja shares an egg that solves a problem you’d never thought of, or never knew how to solve, and you mix that in too.</p>
           <p>One day you look up, and it isn’t a few eggs any more. It’s an omelette: one big creation, made from small pieces that work together.</p>
           <p>You’ll have fun solving bigger problems with AI, and learn the latest and greatest tricks and tools in the business.</p>
-          <p><b>Today there’s one egg to hatch. More are on the way, made to go together.</b></p>
+          <p><b>Today you can hatch The Pan. Eggs to cook in it are on the way.</b></p>
         </div>
         <div class="story__eggs" aria-hidden="true">
           <NinjaEgg v-for="t in ['ocean', 'classic', 'forest']" :key="t" :progress="5" :size="170" :theme="t" :animated="false" />
@@ -67,9 +67,9 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
 
     <section v-if="first" class="wrap body">
       <div class="intro">
-        <h2>Your first egg: The Spark</h2>
-        <p class="tagline">Get started with Claude Code by letting me walk you through bringing an idea to life with AI in {{ first.minutes }} minutes or less.</p>
-        <p>I’m Adam, the first ninja, and I made this egg for you. Think of it as your garage, basement or cozy makerspace, with your first set of tools for vibe coding complex programs that help you solve problems, while inspiring others and teaching them new tricks and solutions. (Don’t be scared, just be ready to rock.) Bring your first idea to life and be ready to do more with the other eggs.</p>
+        <h2>Start with {{ first.name }}</h2>
+        <p class="tagline">{{ first.about }}</p>
+        <p>I’m Adam, the first ninja, and I made this pan for you. It’s the starting point for everything you’ll make here: your first tools for solving problems with AI and inspiring others with what you build. It’s powerful, and you already know how to do this: just say what you want to make. Bring your first idea to life, and you’ll be ready to add eggs and make omelettes.</p>
       </div>
       <BeforeYouStart v-if="first.prerequisite" :item="first.prerequisite" :done="isReadyFor(first)" />
       <p>Your ninja starts in pieces. Finish a step and the next piece snaps into place. Finish all five and your egg hatches.</p>

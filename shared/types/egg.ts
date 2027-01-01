@@ -84,6 +84,8 @@ export interface Sprint {
 
 export interface EggSummary {
   slug: string;
+  /** A pan starts a project, and eggs add to one. Both are hatched the same way. */
+  kind: "pan" | "egg";
   name: string;
   by: string;
   theme: string;
