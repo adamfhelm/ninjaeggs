@@ -15,6 +15,8 @@ export interface CodeBlock {
   note?: string;
   /** A prompt for the Claude they left running in the terminal. Shows how to copy it there, instead of the text. */
   forClaude?: boolean;
+  /** Replaces "come back when Claude says it's done". The rest of the step stays hidden until they click `done`. */
+  setUp?: { parts: { label: string; text: string; side?: "rightCode" }[]; done: string };
 }
 
 export type System = "mac" | "windows" | "linux";
@@ -40,6 +42,8 @@ export interface TerminalSteps {
    * Otherwise it holds the step's explainer and code.
    */
   last?: { label: string; done: string; text?: string[]; open?: { label: string; url: string } };
+  /** One more part after a `last` that opens something. Its `done` finishes the step instead. */
+  play?: { label: string; text: string[]; done: string };
 }
 
 /** Plain words for tools a step relies on but doesn't teach */
@@ -105,7 +109,7 @@ export interface EggSummary {
   theme: string;
   category: Category;
   about: string;
-  /** What a ninja can say once they hatch it, such as "You’re up and running with Claude Code, and your first idea has come to life" */
+  /** What a ninja can say once they hatch it, such as "You’re up and running with Claude Code, and your first solution has come to life" */
   outcome?: string;
   /** What the AI does in this egg */
   ai: string;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const props = defineProps<{ blocks: CodeBlock[] }>();
+// `waiting` shows the button for a block's `setUp`, which brings on the rest of the step
+const props = defineProps<{ blocks: CodeBlock[]; waiting?: boolean }>();
+const emit = defineEmits<{ ready: [] }>();
 const { ready } = useNinja();
 const system = useSystem();
 const hasCommand = computed(() => props.blocks.some((b) => b.kind === "command"));
@@ -37,8 +39,10 @@ async function copy(text: string, key: number | "start") {
           </li>
           <li><b>Paste it into Claude.</b> Click the terminal where Claude is running, {{ SYSTEMS[system].paste }}, then press Enter. A long message may show as “Pasted text”.</li>
           <li><b>Say yes when Claude asks.</b> It checks with you along the way, before it installs or changes something. Go ahead and let it do what it needs to here. If you’re not sure about one, ask Claude what it’s for.</li>
-          <li><b>Come back here when Claude says it’s done.</b></li>
+          <li v-if="!block.setUp"><b>Come back here when Claude says it’s done.</b></li>
+          <li v-for="part in block.setUp?.parts" :key="part.label"><b>{{ part.label }}</b> {{ part.side ? `${SYSTEMS[system][part.side]} ${part.text}` : part.text }}</li>
         </ol>
+        <button v-if="block.setUp && waiting" type="button" class="btn gold" @click="emit('ready')">{{ block.setUp.done }}</button>
         <button type="button" class="link" :aria-expanded="helping === i" @click="helping = helping === i ? -1 : i">Claude isn’t running</button>
         <div v-if="helping === i" class="fix">
           <p>Go to your terminal. If you closed it: {{ SYSTEMS[system].open }}</p>

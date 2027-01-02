@@ -51,7 +51,7 @@ export function useNinja() {
     const done = left.length === 0;
     let status = `${hatched} of ${o.eggs.length} eggs hatched`;
     if (done) status = `All ${o.eggs.length} eggs hatched. It’s an omelette!`;
-    else if (!isHatched(o.pan)) status = `Start by hatching ${o.pan.name}`;
+    else if (!isHatched(o.pan)) status = "Start by hatching your pan";
     else if (left.length === 1 && next) status = "One egg away";
     return { hatched, done, next, waitingFor: next ? undefined : left[0], status };
   }

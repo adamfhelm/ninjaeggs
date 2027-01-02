@@ -37,7 +37,7 @@ useSeoMeta({ title: egg.name, description: egg.about, ogTitle: egg.name, ogDescr
       <BeforeYouStart v-if="egg.prerequisite" :item="egg.prerequisite" :done="isReadyFor(egg)" />
       <div class="row">
         <p v-if="hatched"><b>You’ve hatched this egg.</b></p>
-        <NuxtLink v-else class="btn gold" :to="`/eggs/${egg.slug}`">{{ hasStarted(egg.slug) ? "Keep building" : "Hatch this egg" }}</NuxtLink>
+        <NuxtLink v-else class="btn gold" :to="`/eggs/${egg.slug}`">{{ hasStarted(egg.slug) ? "Keep building" : egg.kind === "pan" ? "Hatch your pan" : "Hatch this egg" }}</NuxtLink>
       </div>
       <section v-for="(sprint, i) in egg.sprints" :key="i">
         <h2>{{ sprint.goal }}</h2>

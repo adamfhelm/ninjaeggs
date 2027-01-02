@@ -32,11 +32,11 @@ useSeoMeta({ title: "Recipes", description: "Pick something you want to make, th
       <PanArt />
       <div>
         <h2>The first recipe is on its way</h2>
-        <p v-if="isHatched(pan)">You’ve hatched {{ pan.name }}, so you’re ready for it. Until then, keep building your own idea.</p>
-        <p v-else>Every recipe starts with {{ pan.name }}: your tools, and a website of your own to build on. Get it ready now.</p>
+        <p v-if="isHatched(pan)">You’ve hatched your pan, so you’re ready for it. Until then, keep building your own idea.</p>
+        <p v-else>Every recipe starts with your pan: your tools, and a website of your own to build on. Get it ready now.</p>
       </div>
       <NuxtLink v-if="isHatched(pan)" class="btn gold" :to="`/eggs/${pan.slug}`">Keep building my idea</NuxtLink>
-      <NuxtLink v-else class="btn gold" :to="`/eggs/${pan.slug}`">{{ hasStarted(pan.slug) ? "Keep building" : `Start with ${pan.name}` }}</NuxtLink>
+      <NuxtLink v-else class="btn gold" :to="`/eggs/${pan.slug}`">{{ hasStarted(pan.slug) ? "Keep building" : "Start with your pan" }}</NuxtLink>
     </section>
 
     <section>

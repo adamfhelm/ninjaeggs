@@ -15,7 +15,7 @@ const button = computed(() => {
   const next = progress.value.next;
   if (!next) return "";
   if (hasStarted(next.slug)) return `Keep building ${next.name}`;
-  return next.kind === "pan" ? `Start with ${next.name}` : `Next egg: ${next.name}`;
+  return next.kind === "pan" ? "Start with your pan" : `Next egg: ${next.name}`;
 });
 
 useSeoMeta({ title: omelette.name, description: omelette.promise, ogTitle: omelette.name, ogDescription: omelette.promise });

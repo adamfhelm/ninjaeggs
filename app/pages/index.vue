@@ -38,15 +38,15 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
       <div class="wrap lead hero">
         <div>
           <h1>Build with AI, together</h1>
-          <p>Go from zero to hero. Make one small thing that works. Add another. End up with a whole app of your own.</p>
+          <p class="zing">Crack small. Solve big.</p>
           <p class="computer"><b>You’ll need a computer for this.</b> Ninjaeggs is designed to be used on one, because you’ll install tools and build there. Look around here, then open this page on your computer.</p>
           <div class="row">
-            <NuxtLink v-if="current" class="btn gold" :to="`/eggs/${current.slug}`">{{ hasStarted(current.slug) ? "Keep building" : `Start with ${current.name}` }}</NuxtLink>
+            <NuxtLink v-if="current" class="btn gold" :to="`/eggs/${current.slug}`">{{ hasStarted(current.slug) ? "Keep building" : current.kind === "pan" ? "Start with your pan" : `Start with ${current.name}` }}</NuxtLink>
             <NuxtLink v-else class="btn gold" to="/new">Draft your own egg</NuxtLink>
             <NuxtLink class="btn ghost" to="/recipes">See recipes</NuxtLink>
           </div>
           <p v-if="current && hasStarted(current.slug)" class="quiet">You’re {{ progressOf(current).step }} of {{ STEPS }} steps into {{ current.name }}.</p>
-          <p v-else-if="current" class="quiet">Ninjaeggs is free for beginners, no coding experience needed. {{ current.slug === first?.slug ? "You’ll be up and running with Claude Code, with your first idea brought to life, in" : "Your next egg takes" }} {{ current.minutes }} minutes or less. It costs {{ current.cost }}.</p>
+          <p v-else-if="current" class="quiet">Ninjaeggs is free for beginners, no coding experience needed. {{ current.slug === first?.slug ? "You’ll be up and running with Claude Code, with your first solution brought to life, in" : "Your next egg takes" }} {{ current.minutes }} minutes or less. It costs {{ current.cost }}.</p>
           <p v-else class="quiet">You’ve hatched every egg so far. The next one could be yours.</p>
         </div>
         <NinjaEgg :progress="pieces" :size="480" expression="determined" />
@@ -56,12 +56,12 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
     <section class="wrap body">
       <div class="intro">
         <h2>First an egg. Then an omelette.</h2>
-        <p>An egg is one small thing that works and solves a problem. An omelette is a few eggs combined into one bigger app. You make them all in the same pan.</p>
+        <p>An egg solves one small problem. An omelette brings a few together to solve a big one.</p>
       </div>
       <ol class="path three">
         <li><PanArt /><div><h3>1. Get your pan ready</h3><p>Your tools, and a website of your own to build on. You only do this once.</p></div></li>
-        <li><PanArt :eggs="1" :hatched="1" /><div><h3>2. Add an egg</h3><p>Each one adds something new, and you fold it into what you already have.</p></div></li>
-        <li><PanArt whole /><div><h3>3. Make an omelette</h3><p>Follow a recipe of 3 to 5 eggs, and they work together as one app.</p></div></li>
+        <li><PanArt :eggs="1" :hatched="1" /><div><h3>2. Add an egg</h3><p>Solve one small problem, then fold it into what you already have.</p></div></li>
+        <li><PanArt whole /><div><h3>3. Make an omelette</h3><p>Follow a recipe of 3 to 5 eggs that work together as one.</p></div></li>
       </ol>
       <p v-if="!hasRecipes"><b>{{ first?.name }} is ready today.</b> The first recipe is on its way.</p>
     </section>
@@ -70,7 +70,7 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
       <div class="intro">
         <h2>Start with {{ first.name }}</h2>
         <p class="tagline">{{ first.about }}</p>
-        <p>I’m Adam, the first ninja, and I made this pan for you. It’s the starting point for everything you’ll make here: your first tools for solving problems with AI and inspiring others with what you build. It’s powerful, and you already know how to do this: just say what you want to make. Bring your first idea to life, and you’ll be ready to add eggs and make omelettes.</p>
+        <p>I’m Adam, the first ninja. I’m so happy you’re here. Your pan is the starting point for everything you’ll make here: your first tools for solving problems with AI and inspiring others with what you build. It’s powerful, and you already know how to do this: just say what you want to make. Bring your first solution to life, and you’ll be ready to add eggs and make omelettes.</p>
       </div>
       <BeforeYouStart v-if="first.prerequisite" :item="first.prerequisite" :done="isReadyFor(first)" />
       <p>Your ninja starts in pieces. Finish a step and the next piece snaps into place. Finish all five and your egg hatches.</p>
@@ -82,7 +82,7 @@ useSeoMeta({ title: "Ninjaeggs", description, ogTitle: "Build with AI, together"
       </ol>
       <div class="row">
         <NuxtLink v-if="firstHatched" class="btn" :to="`/eggs/${first.slug}/about`">You’ve hatched this one. See its steps</NuxtLink>
-        <NuxtLink v-else class="btn gold" :to="`/eggs/${first.slug}`">{{ hasStarted(first.slug) ? "Pick up where you left off" : `Hatch ${first.name}` }}</NuxtLink>
+        <NuxtLink v-else class="btn gold" :to="`/eggs/${first.slug}`">{{ hasStarted(first.slug) ? "Pick up where you left off" : "Hatch your pan" }}</NuxtLink>
       </div>
     </section>
 

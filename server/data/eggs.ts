@@ -25,8 +25,8 @@ const eggs: NewEgg[] = [
     by: "adam",
     theme: "classic",
     category: "Prompting",
-    about: "Set up Claude Code and bring your first idea to life in 30 minutes or less.",
-    outcome: "You’re up and running with Claude Code, and your first idea has come to life",
+    about: "Set up Claude Code and bring your first solution to life in 30 minutes or less.",
+    outcome: "You’re up and running with Claude Code, and your first solution has come to life",
     ai: "You tell Claude your ideas, and Claude Code builds them into your website.",
     haveReady: "A paid Claude plan, Google Chrome, and a computer",
     needs: [],
@@ -45,7 +45,7 @@ const eggs: NewEgg[] = [
     },
     sprints: [
       {
-        goal: "Get up and running with Claude Code, then use AI to bring an idea to life",
+        goal: "Get up and running with Claude Code, then use AI to bring your first solution to life",
         steps: [
           {
             id: "claude-code",
@@ -122,8 +122,8 @@ const eggs: NewEgg[] = [
             id: "vs-code",
             name: "Set up your workspace",
             cheer: {
-              title: "You’re becoming a professional",
-              text: "You used the terminal and put Claude to work on your computer. Next, you’ll move into the kind of workspace professional developers build in.",
+              title: "You just did what the pros do",
+              text: "You opened a terminal and put AI to work on your own computer. Now get the workspace to match.",
             },
             text: "Your workspace is a program called VS Code, where your website and Claude sit side by side. Claude will set it up and download a starter website for you to build on. If it asks to use your browser, choose “Yes, use my browser”.",
             explain: {
@@ -145,10 +145,18 @@ const eggs: NewEgg[] = [
 1. Install VS Code if I don't have it, then its extension anthropic.claude-code.
 2. Clone ${TEMPLATE_REPO} into ~/${PROJECTS}/${FOLDER}, with its files directly in it, not in a subfolder. If it already has this template, carry on. If it has other files, leave them alone and ask me.
 3. Run npm install there with Node 20.19 or newer.
-4. Open that folder in VS Code, with the Explorer showing.
+4. Tell me that VS Code is about to open and may cover everything, and that I should move it to the right half of my screen so I can still see the directions in Chrome. On a Mac, that's the menu on its green button, not the arrow keys. Then open that folder in VS Code, with the Explorer showing.
 
 Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
                 forClaude: true,
+                setUp: {
+                  parts: [
+                    { label: "VS Code will open on top of everything. Put it beside this page.", side: "rightCode", text: "Then drag the edges until you can see Chrome and VS Code side by side, with nothing overlapping. You’ll follow the directions here while you work there." },
+                    { label: "Let Claude start in VS Code.", text: "If you see “Restricted Mode”, click Manage, then Trust, and close the page that opened. If a message asks about automatic tasks, click Allow. That covers every folder you trust in VS Code, so only trust folders you know. If Claude asks whether you trust this folder, say yes." },
+                    { label: "Check that Claude says hello.", text: "It’s at the bottom of the VS Code window. No Claude? Choose Terminal in the top menu, then New Terminal, type “claude” and press Enter. Then ask it to launch your web application." },
+                  ],
+                  done: "My project and Claude are open in VS Code, beside this page",
+                },
               },
             ],
             terminal: {
@@ -157,22 +165,30 @@ Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
               opening: {
                 label: "Meet Claude in VS Code",
                 text: [
-                  `When Claude says everything is ready, go to the VS Code window. Your website’s files are on the left, under ${FOLDER.toUpperCase()}.`,
-                  "If you see “Restricted Mode”, click Manage, then Trust, and close the page that opened. If a message asks about automatic tasks, click Allow. That covers every folder you trust in VS Code, so only trust folders you know.",
-                  "Claude starts at the bottom of the window. If it asks whether you trust this folder, say yes. No Claude? Choose Terminal in the top menu, then New Terminal, type “claude” and press Enter. Then ask it to launch your web application.",
+                  `Your project’s files are on the left, under ${FOLDER.toUpperCase()}. Click one to read it.`,
+                  "Claude is in the terminal at the bottom. That’s where you’ll talk to it from now on.",
                 ],
-                done: "I can see Claude in VS Code",
+                done: "I’ve found my files and Claude",
               },
               commands: [],
               last: {
                 label: "Launch your web application",
                 text: [
-                  "Claude asks if you want to launch your web application. Type “yes” and press Enter. If it asks to run a command, read it and approve it.",
-                  "When it’s running, open it with this button, or use the address Claude gave you.",
-                  "Only you can see it for now. Keep VS Code and Claude open, because it stops when they close. You can close the other terminal window.",
+                  "Click in the terminal at the bottom of VS Code, type “yes” to Claude and press Enter. It launches your web application. If it asks to run a command, read it and approve it.",
+                  "When it’s running, open it with this button. It opens in a new tab in this same window, so VS Code stays in view beside it.",
+                  "Only you can see it for now. Keep VS Code and Claude open, because it stops when they close.",
                 ],
                 open: { label: "Open my web application", url: SITE },
-                done: "I can see it. On to the next step",
+                done: "I can see my site",
+              },
+              play: {
+                label: "Play with it",
+                text: [
+                  "Go to your site’s tab, at the top of this window. Find “Say this to Claude”, copy the message, and paste it to Claude in VS Code. Then watch your site change, right beside it.",
+                  "Try one more if you like: the egg, the colors or the headline. Don’t like a change? Tell Claude to put it back.",
+                  "One or two changes are plenty, because your own idea is next. Click “Back to Ninjaeggs” at the top of your site, and you’ll land on the next step.",
+                ],
+                done: "I changed my site! What’s next?",
               },
             },
             check: { kind: "tick", label: "My site is running in my browser, and Claude is ready for my idea in VS Code" },
@@ -193,7 +209,7 @@ Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
           },
           {
             id: "first-page",
-            name: "Build your first app",
+            name: "Build your first egg",
             text: "Watch your own idea come to life in your web browser. Claude builds the first page from your plan, and you follow along: click PLAN.md or any other file in the Explorer to read it. Keep your site open in the browser, and tell Claude what you’d like to change.",
             code: [
               {

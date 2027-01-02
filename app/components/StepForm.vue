@@ -9,6 +9,15 @@ const ticked = ref(false);
 const text = ref("");
 const error = ref("");
 
+// Some steps have windows to arrange first, and keep the walkthrough hidden until that's done
+const waiting = ref(!!props.step.terminal?.codeFirst && !!props.step.code?.some((c) => c.setUp));
+const guide = ref<{ enter: () => void } | null>(null);
+async function arranged() {
+  waiting.value = false;
+  await nextTick();
+  guide.value?.enter();
+}
+
 /** The question to answer in writing, if there is one and it's time for it */
 const question = computed(() => {
   const check = props.step.check;
@@ -45,9 +54,9 @@ function submit() {
     <p v-if="step.notice" class="notice">{{ step.notice }}</p>
     <template v-if="step.terminal?.codeFirst">
       <BehindTheScenes v-if="step.explain" :info="step.explain" />
-      <CodeBlocks v-if="step.code" :blocks="step.code" />
+      <CodeBlocks v-if="step.code" :blocks="step.code" :waiting="waiting" @ready="arranged" />
     </template>
-    <TerminalGuide v-if="step.terminal" :guide="step.terminal" @finish="active ? emit('done') : undefined">
+    <TerminalGuide v-if="step.terminal && !waiting" ref="guide" :guide="step.terminal" @finish="active ? emit('done') : undefined">
       <BehindTheScenes v-if="step.explain" :info="step.explain" />
       <CodeBlocks v-if="step.code" :blocks="step.code" />
     </TerminalGuide>
