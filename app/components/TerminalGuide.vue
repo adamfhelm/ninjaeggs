@@ -104,12 +104,12 @@ async function enter() {
 }
 defineExpose({ enter });
 
-// Their own site has a "Back to Ninjaeggs" button. It can find this tab because the link above opens it with rel="opener".
+// Their own site has a "Back to Ninjaeggs" button. It can find this tab because goToSite opens it from here.
 // Someone who went straight to playing may not have seen the last part, so coming back finishes the step from either one.
 const opened = ref(false);
-function openSite() {
+function openSite(url: string) {
   opened.value = true;
-  window.name = "ninjaeggs"; // how their site brings this tab back to the front
+  goToSite(url);
 }
 function cameBack(e: MessageEvent) {
   const site = props.guide.last?.open?.url;
@@ -198,7 +198,7 @@ async function copy(command: TerminalCommand) {
             <template v-else-if="guide.last">
               <template v-if="guide.last.open">
                 <p v-for="line in guide.last.text" :key="line">{{ line }}</p>
-                <a class="btn gold" :href="guide.last.open.url" target="_blank" rel="opener" @click="openSite">{{ guide.last.open.label }}</a>
+                <a class="btn gold" :href="guide.last.open.url" target="_blank" rel="opener" @click.prevent="openSite(guide.last.open.url)">{{ guide.last.open.label }}</a>
               </template>
               <slot v-else />
               <button type="button" class="btn" @click="finishPart">{{ guide.last.done }}</button>

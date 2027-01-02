@@ -15,6 +15,10 @@ export interface CodeBlock {
   note?: string;
   /** A prompt for the Claude they left running in the terminal. Shows how to copy it there, instead of the text. */
   forClaude?: boolean;
+  /** Lets people change it before they copy it. Their version is saved under this name, so keep it unique and don't change it. */
+  editAs?: string;
+  /** What to do once Claude is working on it: go and watch their own site. Appears after copying. */
+  watch?: { text: string; label: string; url: string };
   /** Replaces "come back when Claude says it's done". The rest of the step stays hidden until they click `done`. */
   setUp?: { parts: { label: string; text: string; side?: "rightCode" }[]; done: string };
 }

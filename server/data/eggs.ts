@@ -196,11 +196,12 @@ Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
           {
             id: "plan",
             name: "Plan your idea",
-            text: "Agree on the pages with Claude before it writes any code. Swap your own idea into this prompt, then answer Claude’s questions and change anything you don’t like. A small plan is a good plan: you can always add more later.",
+            text: "Agree on the pages with Claude before it writes any code. Write your own idea into the message below and copy it to Claude. Then answer Claude’s questions and change anything you don’t like. A small plan is a good plan: you can always add more later.",
             code: [
               {
                 kind: "prompt",
                 label: "Plan it with Claude",
+                editAs: "plan-your-idea",
                 text: "I want to turn this project into [my idea], for [who it is for]. Read the project first, then help me plan it. Ask me one question at a time until you understand my idea. Then suggest a small set of pages, say what each one is for, and tell me which one to build first. When I agree, save the plan in a file called PLAN.md. Don’t write any code yet.",
                 note: IN_CLAUDE,
               },
@@ -210,13 +211,18 @@ Don't start the site or ask for my idea yet. Tell me when it's all ready.`,
           {
             id: "first-page",
             name: "Build your first egg",
-            text: "Watch your own idea come to life in your web browser. Claude builds the first page from your plan, and you follow along: click PLAN.md or any other file in the Explorer to read it. Keep your site open in the browser, and tell Claude what you’d like to change.",
+            text: "Watch your own idea come to life in your web browser. Claude builds the first page from your plan while you watch your site. When it’s done, tell Claude what you’d like to change.",
             code: [
               {
                 kind: "prompt",
                 label: "Build it with Claude",
                 text: "Read PLAN.md and build the first page we agreed on, and only that page. Work in small steps, and tell me what you’re changing as you go. Make sure I can reach the page from the site’s menu. If my website isn’t running, start it. When you’re done, check that the page works, and give me its address so I can see it.",
                 note: IN_CLAUDE,
+                watch: {
+                  text: "Go to your site and watch it change, with Claude working beside it in VS Code. If Claude asks you something, answer it there. When it says your page is ready, find it in your site’s menu. Then click “Back to Ninjaeggs to complete The Pan” at the top.",
+                  label: "Watch my site",
+                  url: SITE,
+                },
               },
             ],
             check: {

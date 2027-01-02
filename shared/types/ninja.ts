@@ -48,4 +48,6 @@ export interface SavedNinja {
   /** What a ninja wrote for an egg's "write" steps, by egg slug */
   notes: Record<string, string[]>;
   draft: Draft | null;
+  /** Messages for Claude that they've made their own, by the block's `editAs` */
+  edits?: Record<string, string>;
 }

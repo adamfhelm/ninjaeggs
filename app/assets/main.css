@@ -74,6 +74,9 @@ select, textarea, input:not([type="radio"], [type="checkbox"]) { width: 100%; mi
 /* A phone has no terminal, so it gets the message to copy instead */
 .code .no-computer { display: none; }
 @media (hover: none) and (pointer: coarse) { .code .on-computer { display: none; } .code .no-computer { display: revert; } }
+.code .watch { display: grid; gap: 12px; justify-items: start; margin-top: 14px; padding: 14px 16px; background: #ffe9a8; border-radius: 10px; scroll-margin-block: 24px; animation: rise .35s ease-out; }
+.code .watch .btn { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .code .watch { animation: none; } }
 .code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
 /* Prerequisite */
