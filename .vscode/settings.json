@@ -1,0 +1,7 @@
+{
+  // Vetur is for Vue 2 and marks this Vue 3 project's code as broken. Vue (Official) checks it instead.
+  "vetur.validation.script": false,
+  "vetur.validation.template": false,
+  "vetur.validation.style": false,
+  "vetur.validation.interpolation": false
+}
